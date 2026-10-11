@@ -9,8 +9,15 @@ from engine import plotting as plot
 
 def _example_four():
     st.markdown(
-        "**Balance** `a H₂ + b O₂ → c H₂O`.\n\n"
-        "Set the sliders until both atom counts match on left and right."
+        "**Balancing a chemical reaction.** In a reaction, atoms are only "
+        "**rearranged — never created or destroyed** — so the number of each kind of "
+        "atom must be the **same on both sides**. \"Balancing\" means finding the "
+        "counts of each molecule that make every atom match: `a H₂ + b O₂ → c H₂O` — "
+        "how many of each?\n\n"
+        "Each kind of atom gives **one equation** (hydrogen must balance, oxygen must "
+        "balance). Write \"atoms in = atoms out\" for each element, move everything to "
+        "one side, and you have a linear system **Ax = b**. Set the sliders to hunt for "
+        "counts that balance, or read the system on the left."
     )
     a_val = w.scalar_slider("t05e4_a", "a  (H₂ molecules)", 0, 8, 0, 1)
     b_val = w.scalar_slider("t05e4_b", "b  (O₂ molecules)", 0, 8, 0, 1)
@@ -63,9 +70,26 @@ def _example_four():
             st.warning(f"Not balanced yet: {h_mark} H  ·  {o_mark} O")
 
     with left:
-        st.markdown("**Hydrogen atoms:** left = 2a, right = 2c  →  equation: a = c")
-        st.markdown("**Oxygen atoms:** left = 2b, right = c  →  equation: 2b = c")
-        st.markdown("Free variable: set a = 2, then c = 2 and b = 1  →  ratio **a : b : c = 2 : 1 : 2**")
+        st.markdown(
+            "**Hydrogen (H).** Each H₂ holds 2 H, so `a` molecules give **2a** on the "
+            "left; each H₂O holds 2 H, so `c` molecules give **2c** on the right. They "
+            "must match:  **2a = 2c**  →  **2a - 2c = 0**."
+        )
+        st.markdown(
+            "**Oxygen (O).** Each O₂ holds 2 O, so `b` molecules give **2b** on the "
+            "left; each H₂O holds 1 O, so `c` molecules give **c** on the right. They "
+            "must match:  **2b = c**  →  **2b - c = 0**."
+        )
+        st.markdown("**As a system Ax = b** (here b = 0 — everything moved to one side):")
+        st.latex(
+            r"A = \begin{bmatrix} 2 & 0 & -2 \\ 0 & 2 & -1 \end{bmatrix}"
+            r",\quad x = \begin{bmatrix} a \\ b \\ c \end{bmatrix}"
+            r",\quad b = \begin{bmatrix} 0 \\ 0 \end{bmatrix}"
+        )
+        st.markdown(
+            "Two equations, three unknowns → a free variable → not one answer but a "
+            "whole **ratio**. Set a = 2 → b = 1, c = 2, giving **a : b : c = 2 : 1 : 2**."
+        )
         st.latex(r"2\,\text{H}_2 + \text{O}_2 \;\longrightarrow\; 2\,\text{H}_2\text{O}")
 
     st.markdown(

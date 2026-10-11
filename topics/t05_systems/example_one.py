@@ -8,15 +8,34 @@ from . import _classify, _render_outcome, _E1_PRESETS
 
 
 def _example_one():
-    preset = st.selectbox("Preset", list(_E1_PRESETS), key="t05e1_preset")
+    preset = st.radio("Preset", list(_E1_PRESETS), horizontal=True, key="t05e1_preset")
+    st.markdown(
+        "These three presets look almost identical — watch how one changed number flips "
+        "the outcome between one solution, none, and infinitely many."
+    )
     if st.session_state.get("t05e1_last") != preset:
         A_p, b_p = _E1_PRESETS[preset]
         w.set_matrix_state("t05e1_A", A_p)
-        w.set_vector_state("t05e1_b", b_p)
+        w.set_matrix_state("t05e1_b", b_p.reshape(-1, 1))
         st.session_state["t05e1_last"] = preset
 
-    A = w.editable_matrix("t05e1_A", 2, label="Coefficients A")
-    b = w.vector_editor("t05e1_b", 2, (3., 1.), label="Right side b")
+    # The inputs read left-to-right as the equation A · x = b.
+    # The spacers push ·, x, and = down past the "A =" label to mid-matrix height.
+    spacer = '<div style="height:2.4em"></div>'
+    a_col, dot_col, x_col, eq_col, b_col, _ = st.columns([0.34, 0.04, 0.16, 0.04, 0.24, 0.18])
+    with a_col:
+        A = w.editable_matrix("t05e1_A", 2, label="A", compact=True)
+    with dot_col:
+        st.markdown(spacer, unsafe_allow_html=True)
+        st.latex(r"\cdot")
+    with x_col:
+        st.markdown(spacer, unsafe_allow_html=True)
+        st.latex(r"\begin{bmatrix} x_1 \\ x_2 \end{bmatrix}")
+    with eq_col:
+        st.markdown(spacer, unsafe_allow_html=True)
+        st.latex(r"=")
+    with b_col:
+        b = w.editable_matrix("t05e1_b", rows=2, cols=1, label="b", compact=True).reshape(-1)
 
     kind, x, det_val = _classify(A, b)
 
@@ -54,8 +73,11 @@ def _example_one():
         "always agree — one crossing point matches one mix; parallel lines match a target "
         "you can't reach; one repeated line matches a target with many mixes."
     )
+    st.markdown(
+        "*Want three unknowns? Example 5 · 3D: three planes shows these same three "
+        "outcomes in 3D.*"
+    )
 
-    st.latex(r"A = " + w.bmatrix(A) + r"\;,\quad b = " + w.bmatrix(b.reshape(-1, 1)))
     st.markdown(f"**det(A)** = `{det_val:.3g}`")
     if kind == "unique":
         st.latex(r"x = A^{-1}b = " + w.bmatrix(x.reshape(-1, 1)))

@@ -7,7 +7,15 @@ from engine import plotting as plot
 
 def _example_two():
     st.markdown(
-        "**Break-even.** Revenue and cost are two lines. They cross where profit = 0 "
+        "**Break-even.** Every business has two kinds of cost: a fixed cost that stays "
+        "the same no matter how much you sell (rent, equipment, insurance) and a variable "
+        "cost that adds up with each unit you make (materials, packaging). Money coming "
+        "in — revenue — is the price times the number of units sold. At first the "
+        "business is behind, because the fixed cost is already spent. Break-even is the "
+        "number of units where revenue finally catches up to total cost: sell fewer and "
+        "you lose money, sell more and you profit. \"How many do I have to sell to stop "
+        "losing money?\" is the first question almost every business asks.\n\n"
+        "Revenue and cost are two lines. They cross where profit = 0 "
         "— that crossing point is the solution of a linear system."
     )
     price    = w.scalar_slider("t05e2_price", "Selling price per unit ($)", 0.0, 20.0,  8.0, 0.5)
@@ -34,9 +42,9 @@ def _example_two():
             y_star = price * q_star
             if 0 <= q_star <= rng_x * 1.5:
                 plot.add_point_2d(fig, [q_star, y_star], "seagreen",
-                                  f"break-even  q* = {q_star:.1f}", size=14)
+                                  f"break-even  q = {q_star:.1f}", size=14)
             st.plotly_chart(fig, width="stretch")
-            st.success(f"Break-even at **q* = {q_star:.1f} units** "
+            st.success(f"Break-even at **q = {q_star:.1f} units** "
                        f"(revenue = cost = ${y_star:.2f}).")
         else:
             st.plotly_chart(fig, width="stretch")
@@ -46,11 +54,37 @@ def _example_two():
     with left:
         st.markdown(f"Revenue line: $y = {price:.2g}\\,q$")
         st.markdown(f"Cost line: $y = {fixed:.2g} + {var_cost:.2g}\\,q$")
+        st.markdown(
+            "Here the two unknowns are q = the quantity sold (number of units) and "
+            "y = dollars (the revenue, or the cost, at that quantity). Revenue and cost "
+            "are both equations in these same two unknowns — that's what makes them "
+            "one system."
+        )
+        st.markdown(
+            "As a system Ax = b. Move each q-term to the left so every equation reads "
+            "scale-and-add = a number:"
+        )
+        st.latex(
+            r"\begin{aligned} "
+            rf"-{price:.2g}\cdot q + y &= 0 \\ "
+            rf"-{var_cost:.2g}\cdot q + y &= {fixed:.2g} "
+            r"\end{aligned}"
+        )
+        st.latex(
+            rf"A = \begin{{bmatrix}} -{price:.2g} & 1 \\ -{var_cost:.2g} & 1 \end{{bmatrix}}"
+            r",\quad x = \begin{bmatrix} q \\ y \end{bmatrix}"
+            rf",\quad b = \begin{{bmatrix}} 0 \\ {fixed:.2g} \end{{bmatrix}}"
+        )
         if price > var_cost:
             st.latex(
-                r"q^* = \frac{\text{fixed}}{\text{price} - \text{var}} = "
+                r"q = \frac{\text{fixed}}{\text{price} - \text{var}} = "
                 rf"\frac{{{fixed:.2g}}}{{{price:.2g} - {var_cost:.2g}}} "
                 rf"= {fixed / (price - var_cost):.2f}"
+            )
+            q_sol = fixed / (price - var_cost)
+            st.latex(
+                rf"x = \begin{{bmatrix}} q \\ y \end{{bmatrix}} = "
+                rf"\begin{{bmatrix}} {q_sol:.2f} \\ {price * q_sol:.2f} \end{{bmatrix}}"
             )
 
     st.markdown(

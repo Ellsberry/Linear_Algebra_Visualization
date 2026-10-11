@@ -14,24 +14,33 @@ TITLE = "5 · Linear Systems (Ax = b)"
 SLUG = "systems"
 
 OVERVIEW = """
-In Topic 4's business screen you solved Ax = r for x. That's a **linear
-system**: a set of equations bundled into Ax = b, asking "what input x produces
-the output b?" A system can have exactly one solution, none, or infinitely many
-— and you can see why two ways: the **row picture** (each equation is a line or
-plane; solutions are where they meet) and the **column picture** (which
-combination of A's columns builds b?). We'll see both, then meet linear systems
-in business, engineering, chemistry, and nutrition.
+**WHAT MAKES AN EQUATION LINEAR?**
+
+The equation unknowns are only **scaled by numbers and added**. Examples of
+linear equations: x1 + x2 - 4x3 = 14,  a - 2b - 12c = 0. Every linear equation
+graphs as a straight **line** or flat **plane**. That scale-and-add pattern is
+called a **linear combination**.
+
+In linear equations the unknowns are **never multiplied together**, and the
+unknowns are **not raised to powers or put inside functions**. Examples of
+non-linear equations are: x² + y = 6 (x is not to the 1st power), xy = 6 (cannot
+multiply the unknowns together), sin(x) = y (unknown inside a function), 3/x = y
+(dividing by an unknown — that's x to the -1 power) — these will graph as
+**curves**, so the row/column-picture story breaks down.
+
+A **linear system** stacks several such equations into **Ax = b**, and matrix
+multiplication is built from those same two moves — each row of A·x scales the
+unknowns and adds them — so **one row of Ax = b is one linear equation**. The
+question is always: *what input x produces the output b?* The answer is exactly
+one solution, none, or infinitely many.
+
+You can see why two ways: the **row picture** (each equation is a line or plane;
+solutions are where they meet) and the **column picture** (which combination of
+A's columns builds b?).
 
 *(We can picture systems with up to 3 unknowns. For bigger ones — six, or six
 thousand — there's a systematic method that doesn't rely on a drawing. That's
 the next topic.)*
-"""
-
-HOWTO = """
-The left panel sets the equations; the right panel shows the picture. The
-**outcome meter** tells you whether there's one solution, none, or infinitely
-many — and why. On the core screen you'll see the row picture and the column
-picture of the *same* system side by side.
 """
 
 _E1_PRESETS = {
@@ -106,8 +115,6 @@ from .example_one import _example_one
 
 def render():
     st.markdown(OVERVIEW)
-    with st.expander("How to use this screen"):
-        st.markdown(HOWTO)
 
     example = st.radio(
         "Example",

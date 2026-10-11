@@ -19,16 +19,32 @@ def _example_three():
         "This is the *column picture*: build the target out of the column vectors. "
         "(Direct callback to Topic 1's smoothies — same idea, now solved exactly.)"
     )
-    preset = st.selectbox("Preset", list(_E3_PRESETS), key="t05e3_preset")
+    preset = st.radio("Preset", list(_E3_PRESETS), horizontal=True, key="t05e3_preset")
     if st.session_state.get("t05e3_last") != preset:
         A_p, b_p = _E3_PRESETS[preset]
         w.set_matrix_state("t05e3_A", A_p)
-        w.set_vector_state("t05e3_b", b_p)
+        w.set_matrix_state("t05e3_b", b_p.reshape(-1, 1))
         st.session_state["t05e3_last"] = preset
 
-    A = w.editable_matrix("t05e3_A", 2,
-                          label="Alloy makeup — column 1 = alloy 1 (copper, zinc), column 2 = alloy 2 (copper, zinc)")
-    b = w.vector_editor("t05e3_b", 2, (8., 9.), label="Target (copper, zinc)")
+    # The inputs read left-to-right as the equation A · x = b (same layout as Example 1).
+    # The spacers push ·, x, and = down past the matrix labels to mid-matrix height.
+    spacer = '<div style="height:2.4em"></div>'
+    a_col, dot_col, x_col, eq_col, b_col, _ = st.columns([0.34, 0.04, 0.16, 0.04, 0.24, 0.18])
+    with a_col:
+        A = w.editable_matrix("t05e3_A", 2, label="Alloy makeup", compact=True)
+    with dot_col:
+        st.markdown(spacer, unsafe_allow_html=True)
+        st.latex(r"\cdot")
+    with x_col:
+        st.markdown(spacer, unsafe_allow_html=True)
+        st.latex(r"\begin{bmatrix} x_1 \\ x_2 \end{bmatrix}")
+    with eq_col:
+        st.markdown(spacer, unsafe_allow_html=True)
+        st.latex(r"=")
+    with b_col:
+        b = w.editable_matrix("t05e3_b", rows=2, cols=1, label="Target", compact=True).reshape(-1)
+    st.caption("A's column 1 = alloy 1 (copper, zinc), column 2 = alloy 2 (copper, zinc); "
+               "b = target (copper, zinc).")
 
     kind, x, det_val = _classify(A, b)
 
@@ -59,8 +75,10 @@ def _example_three():
             st.info("Many blends work (the alloys are redundant).")
 
     with left:
-        st.latex(r"{\small A\,x = b \;\Longrightarrow\; " + w.bmatrix(A)
-                 + r"\begin{bmatrix}x_1\\x_2\end{bmatrix} = " + w.bmatrix(b.reshape(-1, 1)) + r"}")
+        st.latex(r"\begin{aligned} "
+                 rf"{A[0,0]:.2g}\cdot x_1 + {A[0,1]:.2g}\cdot x_2 &= {b[0]:.2g} \\ "
+                 rf"{A[1,0]:.2g}\cdot x_1 + {A[1,1]:.2g}\cdot x_2 &= {b[1]:.2g} "
+                 r"\end{aligned}")
         if kind == "unique":
             st.latex(r"x = " + w.bmatrix(x.reshape(-1, 1)))
             st.markdown(f"Use **{x[0]:.3g} kg of alloy 1** and **{x[1]:.3g} kg of alloy 2**.")

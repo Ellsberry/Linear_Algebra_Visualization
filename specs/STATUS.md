@@ -330,12 +330,11 @@ specs/topic4_inverse.md fully updated to match.
 
 ## Topic 5 — Linear Systems (`topics/t05_systems/`)
 
-> **Pending fix (flagged this session):** Topic 5 discusses the equation as Ax=r in
-> places; should be Ax=b for consistency with the rest of the course. User will fix
-> soon.
+> **Fixed:** the stray `Ax = r` in the OVERVIEW is gone (block 0 rewritten); no
+> `Ax = r` / `= r` remains in `__init__.py`.
 
 **File structure:** `t05_systems` is now a per-screen package:
-- `__init__.py` — TITLE, SLUG, OVERVIEW, HOWTO, preset dicts (`_E1_PRESETS`, `_E3_PRESETS`, `_E5_PRESETS`), `_PLANE_COLORS`, shared helpers (`_classify`, `_render_outcome`), render() dispatcher
+- `__init__.py` — TITLE, SLUG, OVERVIEW, preset dicts (`_E1_PRESETS`, `_E3_PRESETS`, `_E5_PRESETS`), `_PLANE_COLORS`, shared helpers (`_classify`, `_render_outcome`), render() dispatcher
 - `example_one.py` — Example 1 (The three outcomes)
 - `example_two.py` — Example 2 (Business / break-even)
 - `example_three.py` — Example 3 (Engineering / metal mixing)
@@ -343,8 +342,8 @@ specs/topic4_inverse.md fully updated to match.
 - `example_five.py` — Example 5 (3D: three planes)
 
 - [x] Module exists and registered in `app.py` (imports as `topics.t05_systems`)
-- [x] OVERVIEW (Topic 4 callback + row/column picture intro)
-- [x] HOWTO in collapsed expander
+- [x] OVERVIEW rewritten (`specs/topic5_screen1_redesign.md`, block 0): "What makes an equation linear" — scale-and-add / linear combination, linear vs non-linear examples, one row of Ax = b = one linear equation, row/column picture, look-ahead to the next topic. Built from the spec text, then **edited by the user** (heading "WHAT MAKES AN EQUATION LINEAR?", linear examples added, non-linear examples expanded with reasons) — the file is now the source of truth for this text; the spec's block-0 wording is superseded
+- [x] HOWTO constant + "How to use this screen" expander **removed** (per spec; nothing replaces it)
 - [x] Five examples in correct order
 - [x] `_classify` + `_render_outcome` shared helpers
 
@@ -356,47 +355,63 @@ specs/topic4_inverse.md fully updated to match.
 - [x] Notice/closing content full-width at bottom
 - [x] Example 1 (Three outcomes): **Option-A exception** — row picture and column picture side by side (`st.columns(2)`), outcome meter + blockquote + math all full-width below
 - [x] Example 2 (Break-even): slider-driven, no matrix; 0.5/0.5 math-left / graph-right
-- [x] Example 3 (Metal mixing): 0.5/0.5, `editable_matrix` 2x2, Ax=b in `{\small}`
+- [x] Example 3 (Metal mixing): 0.5/0.5, `editable_matrix` 2x2; math column now shows the written two-equation system (see below)
 - [x] Example 4 (Chemistry): slider-driven, no matrix; 0.5/0.5 math-left / bar-chart-right
-- [x] Example 5 (3D planes): 0.5/0.5, `editable_matrix` 3x3, A/b/x in `{\small}`
+- [x] Example 5 (3D planes): 0.5/0.5, `editable_matrix` 3x3; math column now shows the written three-equation system (see below)
+
+### Horizontal `A · x = b` input row (Examples 1, 3, 5)
+- [x] Preset picker `st.selectbox` → `st.radio(..., horizontal=True)` on Examples 1, 3, 5 (same keys `t05e1_preset` / `t05e3_preset` / `t05e5_preset`; `..._last` load-on-change logic unchanged)
+- [x] Inputs laid out as one row of tight `st.columns`: compact `editable_matrix` A · static LaTeX symbol vector [x₁; x₂(; x₃)] · `=` · compact column `editable_matrix` b. The x column is symbols only (not an input, not the solved value)
+- [x] b switched from `vector_editor` to a compact rows×1 `editable_matrix`; presets load it with `set_matrix_state(key, b_p.reshape(-1, 1))`; read back with `.reshape(-1)` so `_classify` still gets a 1-D vector
+- [x] Column ratios: Ex 1 and 3 `[0.34, 0.04, 0.16, 0.04, 0.24, 0.18]`; Ex 5 `[0.40, 0.04, 0.14, 0.04, 0.20, 0.18]`. Spacer divs push ·, x, = down to mid-matrix height (Ex 1/3: 2.4em; Ex 5: 4.2em for · and =, 2.8em for x)
+- [ ] **Pending visual check by user:** one-line fit and vertical alignment of ·/x/= (especially Ex 3 label "Alloy makeup" and Ex 5 label "A — nutrient content", which may wrap)
+- [ ] **Known, not fixed:** `:.2g` formatting shows values ≥ 100 as `1e+02` and rounds 12.5 → `12` (affects Ex 2's slider-driven equations, including the pre-existing Revenue/Cost lines; Ex 3/5 written systems only if the student types such values). Also a negative entry prints as `+ -2·x₂` in the Ex 3/5 written systems. Presets avoid all of these
 
 ### Example 1 — The three outcomes
-- [x] `editable_matrix` + vector editor + 3 presets (One / None / Infinite)
-- [x] Row picture (lines via `add_line_2d`) + column picture side by side
+- [x] Compact `editable_matrix` A + compact 2×1 b in the `A · x = b` row + 3 presets (One / None / Infinite) on a horizontal radio (`specs/topic5_screen1_redesign.md`)
+- [x] "What to look for" line under the radio (verbatim from spec)
+- [x] Row picture (lines via `add_line_2d`) + column picture side by side (unchanged)
 - [x] Intersection point marked when unique
 - [x] Tip-to-tail path in column picture when unique
 - [x] Notice (same system, two views)
-- [x] Math always shown (full-width below figures)
+- [x] One-line pointer to Example 5 after the notice (verbatim from spec)
+- [x] Math always shown (full-width below figures): det, x = A⁻¹b / rank lines. Redundant lower `A = …, b = …` LaTeX line removed (the input row shows the equation)
 
 ### Example 2 — Business (break-even)
 - [x] Three sliders (price, fixed cost, variable cost)
 - [x] Revenue + cost lines on figure
 - [x] Break-even point marked; no-break-even warning when price ≤ var cost
+- [x] Intro expanded: fixed vs variable cost, revenue, what break-even means; the "two lines cross" sentence kept as the second paragraph (text supplied by user in chat)
 - [x] Notice
 - [x] Math always shown: line equations + q* formula
+- [x] Matrix view added to the left column (live from the sliders): line defining the unknowns q and y; "As a system Ax = b" line; the two rearranged equations `-price·q + y = 0`, `-var·q + y = fixed` (`aligned`); A, x = [q; y] (symbols), b = [0; fixed]; when price > var cost, the solved vector x = [q*; y*]
 
 ### Example 3 — Engineering (metal mixing)
-- [x] `editable_matrix` + target vector + 3 presets (Reachable / Unreachable / Redundant)
-- [x] Column picture with alloy vectors + target + tip-to-tail path
+- [x] Compact `editable_matrix` A ("Alloy makeup") + compact 2×1 b ("Target") in the `A · x = b` row + 3 presets (Reachable / Unreachable / Redundant) on a horizontal radio
+- [x] Caption under the row: "A's column 1 = alloy 1 (copper, zinc), column 2 = alloy 2 (copper, zinc); b = target (copper, zinc)." (wording written by Claude from the user's description — pending user approval)
+- [x] Column picture with alloy vectors + target + tip-to-tail path (unchanged)
 - [x] Outcome readout in words ("Blend: ... units")
 - [x] Notice
-- [x] Math always shown (left column, `{\small}`)
+- [x] Math always shown (left column): the old `A x = b ⟹ [matrix]` restatement replaced by the written two-equation system (`aligned`, live from A and b); x = [...] solution and outcome wording unchanged
 
 ### Example 4 — Chemistry (balance a reaction)
 - [x] Three integer sliders (a, b, c)
 - [x] Atom-balance bar chart (H and O, green when matched)
 - [x] Balanced banner
+- [x] Intro expanded: atoms are rearranged, never created or destroyed; one equation per element (edited by the user)
 - [x] Notice (ratio point: 2:1:2)
-- [x] Math always shown: conservation equations + ratio
+- [x] Math always shown: per-element derivation (2a - 2c = 0, 2b - c = 0), the system as A = [[2, 0, -2], [0, 2, -1]], x = [a; b; c], b = 0, free variable → ratio 2:1:2 (edited by the user)
 
 ### Example 5 — 3D: three planes
-- [x] `editable_matrix` (3x3) + target vector + 3 presets (Unique / Redundant / Impossible)
-- [x] Three translucent planes via `add_plane_3d`
+- [x] Intro replaced: "Three foods, three nutrients" + "Why is each one a plane?" (text supplied by user in chat)
+- [x] Compact 3×3 `editable_matrix` A ("A — nutrient content") + compact 3×1 b ("Targets") in the `A · x = b` row + 3 presets (Unique / Redundant / Impossible) on a horizontal radio
+- [x] Caption under the row: "A: row = nutrient, column = food. b: one target per nutrient."
+- [x] Three translucent planes via `add_plane_3d` (unchanged)
 - [x] Solution point marked when unique
 - [x] Outcome readout in words
 - [x] Notice
 - [x] Looking-ahead note (elimination / triangular form)
-- [x] Math always shown (left column, `{\small}`)
+- [x] Math always shown (left column): the old `A = […], b = […]` restatement replaced by the written three-equation system (`aligned`, live from A and b); det line, x = [...] solution and outcome wording unchanged
 
 ### Shared helpers added to `engine/plotting.py`
 - [x] `add_line_2d`
