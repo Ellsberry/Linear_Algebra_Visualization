@@ -147,35 +147,44 @@ def render_null():
 
     # Block 2a -- fill in the blue (null-space) part of the parametric equation
     st.markdown("**Fill in the blue part of the parametric equation:**")
-    # lay out  x  =  [0;0]  + x2 ·  [ box ; box ]  as one row
-    eq = st.columns([0.8, 1.2, 1.2, 1.4])
-    with eq[0]:
-        st.latex(r"x =")
-    with eq[1]:
-        st.latex(r"\underbrace{\begin{bmatrix} 0 \\ 0 \end{bmatrix}}_{\text{particular}}")
-    with eq[2]:
-        st.latex(r"+\; x_2 \cdot")
-    with eq[3]:
-        b1 = st.number_input("top entry", value=0.0, step=1.0,
-                             key="t06_null_fill_1", label_visibility="collapsed")
-        b2 = st.number_input("bottom entry", value=0.0, step=1.0,
-                             key="t06_null_fill_2", label_visibility="collapsed")
-    st.caption("Type the two numbers of the null-space direction (the blue vector), "
-               "then it checks whether the matrix squashes it to zero.")
+    # Constrain to the left ~half so the pieces cluster instead of spanning the page.
+    outer = st.columns([0.62, 0.38])
+    with outer[0]:
+        # tight inner columns for the equation pieces (small ratios, no big gaps)
+        p = st.columns([0.16, 0.26, 0.24, 0.34], gap="small")
+        with p[0]:
+            st.latex(r"x =")
+        with p[1]:
+            st.latex(r"\underbrace{\begin{bmatrix} 0 \\ 0 \end{bmatrix}}_{\text{particular}}")
+        with p[2]:
+            st.latex(r"+\, x_2\!\cdot")
+        with p[3]:
+            b1 = st.number_input("top", value=0.0, step=1.0,
+                                 key="t06_null_fill_1", label_visibility="collapsed")
+            b2 = st.number_input("bottom", value=0.0, step=1.0,
+                                 key="t06_null_fill_2", label_visibility="collapsed")
+    st.caption("Type the two numbers of the null-space direction (the blue vector).")
 
     # live check (no button -- updates as they type)
     A_ = np.array([[1, 2], [2, 4]], float)
     v_ = np.array([b1, b2], float)
     Av_ = A_ @ v_
     if np.allclose(v_, 0):
-        st.info("Both zero so far -- the zero vector is always in the null space, but "
-                "find a NONZERO direction.")
+        st.info("Both zero -- the zero vector is always in the null space, but find a "
+                "NONZERO direction.")
     elif np.allclose(Av_, 0):
-        st.success(f"Correct! A·({b1:g}, {b2:g}) = (0, 0) -- that vector is in the null "
-                   f"space. (Any nonzero multiple of (-2, 1) works.)")
+        st.success(f"Correct! A squashes ({b1:g}, {b2:g}) to (0, 0).")
+        # show the completed clean parametric equation
+        st.latex(
+            r"x = \underbrace{\begin{bmatrix} 0 \\ 0 \end{bmatrix}}_{\text{particular}}"
+            r" + \underbrace{\color{#4dabf7}{x_2\begin{bmatrix} " + f"{b1:g}" + r" \\ "
+            + f"{b2:g}" + r" \end{bmatrix}}}_{\text{null space}}"
+        )
+        st.caption("One free variable, so the null space is a 1-dimensional line. Any "
+                   "nonzero multiple of (-2, 1) is a valid direction.")
     else:
-        st.error(f"Not yet: A·({b1:g}, {b2:g}) = ({Av_[0]:g}, {Av_[1]:g}), not (0, 0). "
-                 f"The rule x1 + 2 x2 = 0 means x1 = -2 x2.")
+        st.error(f"Not yet: A squashes ({b1:g}, {b2:g}) to ({Av_[0]:g}, {Av_[1]:g}), "
+                 f"not (0, 0). The rule x1 + 2 x2 = 0 means x1 = -2 x2.")
 
     left, right = st.columns([0.5, 0.5], gap="large")
     with left:
