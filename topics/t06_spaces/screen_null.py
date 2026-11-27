@@ -1,5 +1,6 @@
 """Screen 3 -- Null space: every input the matrix squashes to zero."""
 import numpy as np
+import plotly.graph_objects as go
 import streamlit as st
 
 from engine import plotting as plot
@@ -42,29 +43,158 @@ A \cdot (-2, 1) &= \begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}
 \end{aligned}
 """
 
-_SMOOTHIE_TEXT = """
-On the Smoothie screen every equation was "= 0": five rules, five unknowns, and
-the answer was a whole 3-dimensional space of recipe changes that all satisfied
-A·x = 0. That solution space WAS a null space -- you have already computed one.
-Five unknowns live in 5-dimensional space, which nobody can draw -- so for this
-one the picture is the three direction vectors themselves.
+_PLANE_INTRO = """
+**A physics example: keeping a block still.** Here is a block with three forces
+pushing on it along one line — call them **F₁, F₂, and F₃** (one force from each rope).
+Each one is a single number: how hard that force pushes, and which way (one direction
+counts as positive, the opposite direction as negative).
+
+**How do we keep the block from moving?** The three forces have to **balance** — cancel
+each other out — so that together they add up to nothing: **F₁ + F₂ + F₃ = 0**. If the
+total is not zero, the leftover force pushes the block and it starts to move.
+
+We can pin down exactly what "balance" requires by running the experiment three times
+and writing down one equation each time:
 """
 
-_SMOOTHIE_LATEX = r"""
-X = f_3\begin{bmatrix} -1 \\ 0 \\ 1 \\ 0 \\ 0 \end{bmatrix}
-+ f_4\begin{bmatrix} 0 \\ -1 \\ 0 \\ 1 \\ 0 \end{bmatrix}
-+ f_5\begin{bmatrix} -\frac{3}{2} \\ \frac{1}{2} \\ 0 \\ 0 \\ 1 \end{bmatrix}
+_PLANE_SYSTEM_LATEX = (
+    r"\begin{aligned}"
+    r"4F_1 + 4F_2 + 4F_3 &= 0 \\"
+    r"7F_1 + 7F_2 + 7F_3 &= 0 \\"
+    r"9F_1 + 9F_2 + 9F_3 &= 0"
+    r"\end{aligned}"
+)
+
+_PLANE_WHY_EQUAL = (
+    "**Why are the three numbers inside each experiment the same?** The forces all push "
+    "along one line, so an instrument cannot tell them apart — it just feels their "
+    "**total**, F₁ + F₂ + F₃, scaled by how sensitive it is. The first instrument's "
+    "sensitivity is 4, the second's is 7, the third's is 9. So each experiment is really "
+    "that same total times its own number:"
+)
+
+_PLANE_FACTORED_LATEX = (
+    r"\begin{aligned}"
+    r"4\,(F_1 + F_2 + F_3) &= 0 \\"
+    r"7\,(F_1 + F_2 + F_3) &= 0 \\"
+    r"9\,(F_1 + F_2 + F_3) &= 0"
+    r"\end{aligned}"
+)
+
+_PLANE_WHY_EQUAL2 = (
+    "Multiply each one out and you get the rows (4, 4, 4), (7, 7, 7), (9, 9, 9): the "
+    "three coefficients in a row are equal because the instrument weighs all three "
+    "forces the same — when the first is 4, so are the other two. And since 4, 7, and 9 "
+    "are not zero, every one of these equations says the exact same thing, "
+    "F₁ + F₂ + F₃ = 0. Reduce the matrix below and watch that happen."
+)
+
+_PLANE_AUG_LATEX = (
+    r"[\,A \mid 0\,] = \left[\begin{array}{ccc|c}"
+    r"4 & 4 & 4 & 0 \\ 7 & 7 & 7 & 0 \\ 9 & 9 & 9 & 0"
+    r"\end{array}\right]"
+)
+
+_PLANE_AUG_TEXT = (
+    "Written as a matrix this is the **augmented matrix [A | 0]** — the coefficients on "
+    "the left, the zero right-hand side after the bar. You *could* carry that whole "
+    "thing through elimination. But the right-hand column is all zeros, and a row "
+    "operation on a column of zeros still gives zeros — it never changes and never tells "
+    "you anything. So for a homogeneous system (A·x = 0) we drop the useless ' | 0' "
+    "column and reduce just the coefficient matrix **A**. That is exactly what the "
+    "workbench below does — the augmented matrix with its dead zero column left off."
+)
+
+_PLANE_REDUCED_TEXT = (
+    "Rows 2 and 3 are just multiples of row 1, so they collapse to all-zeros — three "
+    "experiments, but only **one** independent rule survives: **F₁ + F₂ + F₃ = 0**. One "
+    "pivot (F₁), two free variables (F₂, F₃) → the null space is **2-dimensional: a "
+    "plane**. A plane is the fingerprint of *redundant* experiments — extra equations "
+    "that were secretly the same rule, leaving the forces free to roam a whole plane of "
+    "balanced combinations."
+)
+
+_PLANE_LATEX = (
+    r"\begin{bmatrix} F_1 \\ F_2 \\ F_3 \end{bmatrix} = "
+    r"\underbrace{\begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix}}_{\text{particular}}"
+    r" + \underbrace{\color{#4dabf7}{"
+    r"F_2\begin{bmatrix} -1 \\ 1 \\ 0 \end{bmatrix}"
+    r" + F_3\begin{bmatrix} -1 \\ 0 \\ 1 \end{bmatrix}"
+    r"}}_{\text{null space: balanced forces, } F_1+F_2+F_3=0}"
+)
+
+_PLANE_SOLVE_LEAD = (
+    "**Write every balanced set as a formula.** The three experiments are finished — "
+    "they boiled down to the single rule F₁ + F₂ + F₃ = 0. To list the force combinations "
+    "that rule allows, pick **any** numbers you like for the two free forces F₂ and F₃ "
+    "(your choice — these are *not* the 4, 7, 9 from the experiments); F₁ is then forced "
+    "to cancel them, F₁ = −F₂ − F₃:"
+)
+
+_PLANE_COMPONENT_LATEX = (
+    r"\begin{aligned}"
+    r"F_1 &= -F_2 - F_3 \\"
+    r"F_2 &= F_2 \ (\text{free}) \\"
+    r"F_3 &= F_3 \ (\text{free})"
+    r"\end{aligned}"
+)
+
+_PLANE_RESULTS_TEXT = (
+    "**Some actual balanced sets** — three example choices of the free forces F₂ and F₃ "
+    "(again, freely picked numbers, not the 4/7/9), each giving a force combination that "
+    "keeps the block still:"
+)
+
+_PLANE_RESULTS_LATEX = (
+    r"\begin{aligned}"
+    r"(F_2, F_3) = (1, 0) &\;\Rightarrow\; (F_1, F_2, F_3) = (-1, 1, 0) \\"
+    r"(F_2, F_3) = (0, 1) &\;\Rightarrow\; (F_1, F_2, F_3) = (-1, 0, 1) \\"
+    r"(F_2, F_3) = (2, -1) &\;\Rightarrow\; (F_1, F_2, F_3) = (-1, 2, -1)"
+    r"\end{aligned}"
+)
+
+_PLANE_RESULTS_NOTE = (
+    "Each one adds up to zero — F₁ + F₂ + F₃ = 0 — so every one keeps the block still. The "
+    "last set (−1, 2, −1) is the orange point sitting on the plane."
+)
+
+_PLANE_CHECK = (
+    "Check: A·(−1, 1, 0) = (0, 0, 0) and A·(−1, 0, 1) = (0, 0, 0) — both are balanced "
+    "force sets (net force zero), so the matrix sends them to zero."
+)
+
+_PLANE_GRAPH_CAPTION = (
+    "This 3-D graph is not the block — each axis is one force's value (F₁, F₂, F₃), and "
+    "every point is one setting of the three forces. The blue plane is every balanced "
+    "setting (F₁ + F₂ + F₃ = 0): a 2-D sheet of force combinations that keep the block "
+    "still, and the three **orange dots** are the balanced sets worked out at left, all "
+    "sitting on it. The plane is **infinite** — it has no edges and goes on forever; we "
+    "only draw a finite patch of it. Step off the plane and the forces no longer cancel, "
+    "so the block moves."
+)
+
+_PLANE_COUNTING = (
+    "Three experiments, one independent rule → rank 1; two free directions → nullity 2. "
+    "1 (rank) + 2 (nullity) = 3 forces. That split is the counting rule the next screen "
+    "makes official."
+)
+
+_ROCKET_REFRAME = """
+**Why the rocket is here — and what it is *not* showing.** The rocket is not showing vertices landing on zero. It's showing the *consequence* of the null space: a whole 2D shape getting crushed into a 1D line. The null space (−2, 1) is a direction in the input plane that the matrix crushes to nothing. The rocket has some **width** in that direction, and when the matrix acts, that width collapses — every pair of rocket points that differ by a step along (−2, 1) gets stacked onto the *same* output point. With its width in the null direction gone, the 2D rocket can only be a 1D segment, and that segment lies on the column-space line (1, 2).
+
+So the rocket shows the null space **by its effect** — the dimension it erases. What it does *not* show is the null space *directly*: the actual inputs that vanish to the origin. None of the rocket's vertices happen to sit on the (−2, 1) line, so none land on the origin — they each land somewhere along the (1, 2) line. (Nudge the rocket so a vertex sat on the null line, and that vertex would land exactly on the origin.) **To watch the vanishing itself, use the panel below.**
 """
 
-_SMOOTHIE_LEGEND = "f1 = strawberries · f2 = bananas · f3 = yogurt · f4 = milk · f5 = honey"
-
-_LOGISTICS_TEXT = """
-On the Logistics screen the answer was one particular plan plus any multiple of
-a direction vector: x1 = 50 − x5, x2 = 50 + x5, x3 = 30, x4 = 20 − x5, x5 free,
-x6 = 25, x7 = 25. That direction vector -- (−1, 1, 0, −1, 1, 0, 0) -- lives in the
-null space. One particular answer plus the null space = every answer. That is
-the sentence from the top of this screen, working on a real problem.
-"""
+_IO_HEADER = "**See the null space directly: move an input, watch the output.**"
+# Nine candidate inputs for A = [[1, 2], [2, 4]]: three on the null line, six off.
+_NULL_PTS = [(-2, 1), (2, -1), (-4, 2), (1, 1), (-1, 2), (2, 0), (-1, -1), (1, -2), (3, -2)]
+# two pairs of inputs that share an output: each maps to its partner here
+_NULL_TWIN = {(1, 1): (-1, 2), (-1, 2): (1, 1), (-1, -1): (1, -2), (1, -2): (-1, -1)}
+_IO_CLICK = "**Click any input point on the left graph.**"
+_IO_ON_NULL = "This input sits on the null line → the matrix sends it to the origin (0, 0)."
+_IO_OFF_NULL = "Off the null line → it lands at b on the column line."
+_IO_TWINS = ("Its twin (the other point that lands on the same b) differs from it by a "
+             "step along the null line — the matrix can't tell them apart.")
 
 _CLOSING = """
 Column space: what the matrix can reach. Null space: what it squashes to zero.
@@ -228,13 +358,20 @@ def render_null():
             plot.shade_polygon(fig_sq, list(zip(R2[0], R2[1])),
                                "rgba(255,146,43,0.85)", "squashed rocket = A·(rocket)",
                                line_color="#e8590c", line_width=3)
+            # mark where each labeled vertex lands, with its (x, y) coordinates
+            _out = [A2 @ R[:, idx] for _, idx in
+                    [("nose", 0), ("right fin tip", 3), ("left fin tip", 8), ("base", 5)]]
+            fig_sq.add_trace(go.Scatter(
+                x=[o[0] for o in _out], y=[o[1] for o in _out],
+                mode="markers+text",
+                marker=dict(size=10, color="#ffd43b",
+                            line=dict(color="#e8590c", width=1)),
+                text=[f"({o[0]:g}, {o[1]:g})" for o in _out],
+                textposition="top center", textfont=dict(color="#ffd43b"),
+                name="where each vertex lands"))
         st.plotly_chart(fig_sq, width="stretch")
     with sq_left:
-        if view == "Before":
-            st.caption("This arrow is the NULL SPACE -- the input directions the "
-                       "matrix sends to zero. It is NOT the line the rocket flattens "
-                       "onto; watch where the rocket lands, which is a different "
-                       "(output) direction.")
+        st.markdown(_ROCKET_REFRAME)
         st.markdown("Why two different directions? The **null space (-2, 1)** is "
                     "which INPUTS vanish; the **column space (1, 2)** is where OUTPUTS "
                     "land. They point different ways because one lives in the input "
@@ -254,16 +391,182 @@ def render_null():
                        "dimension is gone. Everything along (-2, 1) was crushed to "
                        "nothing: that direction is the null space.")
 
-    # Block 3 -- embedded smoothie recap (static, no toggle)
-    left2, right2 = st.columns([0.5, 0.5], gap="large")
-    with left2:
-        st.markdown(_SMOOTHIE_TEXT)
-    with right2:
-        st.latex(_SMOOTHIE_LATEX)
-        st.caption(_SMOOTHIE_LEGEND)
+    # Block 2c -- see the null space directly: move an input, watch the output
+    _null_input_output()
 
-    # Block 4 -- embedded logistics recap (static, full width, no graph)
-    st.markdown(_LOGISTICS_TEXT)
+    st.divider()
+    # Block 3 -- physics plane example: reduce 3 redundant experiments -> a plane
+    _null_plane_block()
 
     # Block 5 -- closing text
     st.markdown(_CLOSING)
+
+
+def _null_input_output():
+    """Two-panel demo: click an input x on the left graph, watch where A sends it."""
+    st.markdown(_IO_HEADER)
+    if "t06_null_sel" not in st.session_state:
+        st.session_state["t06_null_sel"] = 3          # start on (1, 1)
+    sel = st.session_state["t06_null_sel"]
+
+    x = np.array(_NULL_PTS[sel], float)
+    A = np.array([[1.0, 2.0], [2.0, 4.0]])
+    b = A @ x
+    on_null = np.isclose(x[0] + 2 * x[1], 0)   # on the line x + 2y = 0?
+
+    # Live math -- selected numbers plugged in
+    st.latex(w.bmatrix(A) + r"\cdot" + w.bmatrix(x.reshape(-1, 1))
+             + " = " + w.bmatrix(b.reshape(-1, 1)))
+
+    st.markdown(_IO_CLICK)
+    in_col, out_col = st.columns([0.5, 0.5])
+    with in_col:
+        fig_in = plot.new_figure_2d(rng=8)
+        plot.add_line_2d(fig_in, 1, 2, 0, "#4dabf7",
+                         "null space (−2,1): inputs here vanish", rng=8)
+        # all nine candidates in gray -- these are the clickable points
+        fig_in.add_trace(go.Scatter(
+            x=[p[0] for p in _NULL_PTS], y=[p[1] for p in _NULL_PTS],
+            mode="markers", marker=dict(size=12, color="#495057"),
+            customdata=list(range(len(_NULL_PTS))), name="candidate inputs"))
+        # the selected input, orange, with its coordinates written on the graph
+        fig_in.add_trace(go.Scatter(
+            x=[x[0]], y=[x[1]], mode="markers+text",
+            marker=dict(size=18, color="#ffa94d"),
+            text=[f"({x[0]:g}, {x[1]:g})"], textposition="top center",
+            textfont=dict(color="#ffa94d"), name="selected input x"))
+        plot.add_point_2d(fig_in, (0, 0), "#868e96", "origin", size=8)
+        event = st.plotly_chart(fig_in, on_select="rerun", selection_mode="points",
+                                width="stretch", key="t06_null_click")
+    with out_col:
+        fig_out = plot.new_figure_2d(rng=8)
+        plot.add_line_2d(fig_out, 2, -1, 0, "#37b24d",
+                         "column space (1,2): all outputs", rng=8)
+        plot.add_point_2d(fig_out, (0, 0), "#868e96", "origin", size=8)
+        fig_out.add_trace(go.Scatter(
+            x=[b[0]], y=[b[1]], mode="markers+text",
+            marker=dict(size=16, color="#ffa94d"),
+            text=[f"({b[0]:g}, {b[1]:g})"], textposition="top center",
+            textfont=dict(color="#ffa94d"), name="output b = A·x"))
+        st.plotly_chart(fig_out, width="stretch")
+
+    # A click on the left graph: match it back to a candidate by coordinates.
+    pts = (event.get("selection") or {}).get("points") if event else None
+    if pts:
+        cx, cy = pts[0]["x"], pts[0]["y"]
+        new = next((i for i, (px, py) in enumerate(_NULL_PTS)
+                    if np.isclose(px, cx) and np.isclose(py, cy)), None)
+        if new is not None and new != sel:
+            st.session_state["t06_null_sel"] = new
+            st.rerun()
+
+    st.markdown(_IO_ON_NULL if on_null else _IO_OFF_NULL)
+    tw = _NULL_TWIN.get(tuple(_NULL_PTS[sel]))
+    if tw is not None:
+        tb = A @ np.array(tw, float)
+        st.markdown(
+            f"**Two different inputs, the same output.** This input "
+            f"({x[0]:g}, {x[1]:g}) and the point ({tw[0]:g}, {tw[1]:g}) both land on the "
+            f"*same* output ({tb[0]:g}, {tb[1]:g}) — click that other point and watch the "
+            f"output marker on the right stay exactly where it is. The two inputs sit one "
+            f"step apart along the null line (−2, 1), and the matrix sends everything that "
+            f"differs by a null-line step to the same place — so once you only have the "
+            f"output, you can't tell which input you started from. That lost information is "
+            f"what makes this matrix singular."
+        )
+
+
+def _force_block_fig():
+    """Schematic: a block with three force arrows x, y, z acting along one line."""
+    fig = plot.new_figure_2d(rng=5, equal=False)
+    plot.shade_polygon(fig, [(-1.5, -1), (1.5, -1), (1.5, 1), (-1.5, 1)],
+                       "rgba(173,181,189,0.45)", "block",
+                       line_color="#adb5bd", line_width=2)
+    plot.add_vector_2d(fig, (1.5, 0.5), (4.0, 0.5), "#ff6b6b", "F₁", width=4)
+    plot.add_vector_2d(fig, (1.5, -0.1), (3.2, -0.1), "#4dabf7", "F₂", width=4)
+    plot.add_vector_2d(fig, (-1.5, -0.6), (-3.5, -0.6), "#ffd43b", "F₃", width=4)
+    return fig
+
+
+def _null_plane_block():
+    """Three redundant force experiments -> a 2-D plane null space, reduced live."""
+    top_l, top_r = st.columns([0.55, 0.45], gap="large")
+    with top_l:
+        st.markdown(_PLANE_INTRO)
+    with top_r:
+        st.plotly_chart(_force_block_fig(), width="stretch")
+        st.caption("Three forces F₁, F₂, F₃ push on the block along one line. To keep it "
+                   "from moving, they must balance: F₁ + F₂ + F₃ = 0.")
+    st.latex(_PLANE_SYSTEM_LATEX)
+    st.markdown(_PLANE_WHY_EQUAL)
+    st.latex(_PLANE_FACTORED_LATEX)
+    st.markdown(_PLANE_WHY_EQUAL2)
+    st.latex(_PLANE_AUG_LATEX)
+    st.markdown(_PLANE_AUG_TEXT)
+    st.markdown("**Reduce the three experiments yourself:**")
+    # space_workbench builds nested columns internally, so it goes full-width here.
+    if st.session_state.get("t06_null_wb3_last") is None:
+        space_load("t06_null_wb3", [[4, 4, 4], [7, 7, 7], [9, 9, 9]])
+        st.session_state["t06_null_wb3_last"] = "loaded"
+    space_workbench("t06_null_wb3", 3, matrix_label="A")
+    st.markdown(_PLANE_REDUCED_TEXT)
+    left, right = st.columns([0.5, 0.5], gap="large")
+    with left:
+        st.markdown(_PLANE_SOLVE_LEAD)
+        st.latex(_PLANE_LATEX)
+        st.markdown(_PLANE_RESULTS_TEXT)
+        # plug each choice of the free values into the parametric equation,
+        # shown in the same column-vector format
+        for f2, f3 in [(1, 0), (0, 1), (2, -1)]:
+            f1 = -f2 - f3
+            c3 = f"({f3})" if f3 < 0 else f"{f3}"
+            st.latex(
+                r"\begin{bmatrix} F_1 \\ F_2 \\ F_3 \end{bmatrix} = "
+                + f"{f2}" + r"\begin{bmatrix} -1 \\ 1 \\ 0 \end{bmatrix} + "
+                + c3 + r"\begin{bmatrix} -1 \\ 0 \\ 1 \end{bmatrix} = "
+                + r"\begin{bmatrix} " + f"{f1}" + r" \\ " + f"{f2}"
+                + r" \\ " + f"{f3}" + r" \end{bmatrix}"
+            )
+        st.markdown(_PLANE_RESULTS_NOTE)
+        st.markdown("**Your turn — pick F₂ and F₃, and the equation finds F₁:**")
+        sf2 = st.number_input("F₂ (you choose)", value=4.0, step=1.0,
+                              key="t06_plane_f2")
+        sf3 = st.number_input("F₃ (you choose)", value=4.0, step=1.0,
+                              key="t06_plane_f3")
+        sf1 = -sf2 - sf3
+        c3s = f"({sf3:g})" if sf3 < 0 else f"{sf3:g}"
+        st.latex(
+            r"\begin{bmatrix} F_1 \\ F_2 \\ F_3 \end{bmatrix} = "
+            + f"{sf2:g}" + r"\begin{bmatrix} -1 \\ 1 \\ 0 \end{bmatrix} + "
+            + c3s + r"\begin{bmatrix} -1 \\ 0 \\ 1 \end{bmatrix} = "
+            + r"\begin{bmatrix} " + f"{sf1:g}" + r" \\ " + f"{sf2:g}"
+            + r" \\ " + f"{sf3:g}" + r" \end{bmatrix}"
+        )
+        _tot = sf1 + sf2 + sf3
+        if abs(_tot) < 1e-9:
+            _tot = 0.0
+        st.success(
+            f"With F₂ = {sf2:g} and F₃ = {sf3:g}, the equation forces F₁ = {sf1:g}. "
+            f"The three then cancel: {sf1:g} + {sf2:g} + {sf3:g} = {_tot:g} — the block "
+            f"stays still."
+        )
+        st.markdown(_PLANE_COUNTING)
+    with right:
+        fig = plot.new_figure_3d(rng=4, titles=("F₁", "F₂", "F₃"))
+        plot.add_plane_3d(fig, 1, 1, 1, 0, "#4dabf7", "null space: F₁ + F₂ + F₃ = 0")
+        # two basis directions in the plane (no text; the dots below carry labels)
+        for end in [(-1, 1, 0), (-1, 0, 1)]:
+            fig.add_trace(go.Scatter3d(
+                x=[0, end[0]], y=[0, end[1]], z=[0, end[2]],
+                mode="lines", line=dict(color="#1c7ed6", width=5),
+                showlegend=False))
+        # the three worked balanced sets, as dots sitting on the plane
+        _res = [(-1, 1, 0), (-1, 0, 1), (-1, 2, -1)]
+        fig.add_trace(go.Scatter3d(
+            x=[p[0] for p in _res], y=[p[1] for p in _res], z=[p[2] for p in _res],
+            mode="markers+text", marker=dict(size=6, color="#ffa94d"),
+            text=[f"({p[0]}, {p[1]}, {p[2]})" for p in _res],
+            textposition="top center", textfont=dict(color="#ffa94d"),
+            name="balanced sets (on the plane)"))
+        st.plotly_chart(fig, width="stretch")
+        st.markdown(_PLANE_GRAPH_CAPTION)

@@ -756,25 +756,52 @@ with color-coded RREF); the descriptions below predate that change.
       both landing on the line along (1,2); (3,6) reachable vs (3,5) unreachable.
 - [x] Block 4 closing.
 
-### Screen 3 — Null space (`screen_null.py`)
-- [x] Block 0 — NEW step-by-step "how to compute a null space" recipe at the top
-      (before the intro), math only, no graph. Same shared 4x4 A. 5 steps: set up
-      A·x=0 (A times x column = zero column, no standalone A); form [A|0] and
-      row-reduce (array+vertical-rule, "reduced form (Reduced Row Echelon Form)");
-      identify pivot/free variables (RREF re-shown with pivots yellow); solve pivots
-      in terms of free variables shown BOTH before (raw rows =0) and after (free vars
-      moved right); write the null space in parametric form with the all-zeros
-      particular vector (\underbrace "particular", white) plus the BLUE null-space part
-      (x3,x4 scalars + direction vectors, \underbrace "null space"). Basis (1,-1,1,0)
-      and (5,-3,0,1), 2 free variables. VERIFIED.
-- [x] Block 1 intro (null space = the freedom; particular + null space = every answer).
-- [x] Block 2 — A=[[1,2],[2,4]] null-space line along (-2,1), drawn WITH the
-      column-space line along (1,2) fainter on the same graph (same matrix, two lines).
-- [x] Block 3 — Smoothie recap: the three direction vectors as the visual (5D can't
-      be plotted), ingredient legend.
-- [x] Block 4 — Logistics many-plans recap: direction (-1,1,0,-1,1,0,0) lives in the
-      null space (VERIFIED A·direction = 0).
+### Screen 3 — Null space (`screen_null.py`) — HEAVILY REWORKED this session (iterated in chat)
+- [x] Block 0 — interactive: 4x4 space_workbench ("reduce it yourself: find the null
+      space"), then a read-off block: color-coded RREF (pivot cols yellow, free cols
+      blue), the pivot-in-terms-of-free equations, and the parametric form (all-zeros
+      particular + BLUE null part). Basis (1,-1,1,0), (5,-3,0,1); 2 free. VERIFIED.
+- [x] Block 1 intro (null space = the freedom; particular + null = every answer).
+- [x] Block 2 — drawable 2x2 A=[[1,2],[2,4]]: a second 2x2 space_workbench, then a
+      fill-in-the-blue-parametric interaction (student types the two numbers of the
+      null direction; live A·v=0 check; clean parametric revealed on correct). Left:
+      surviving system + check latex; right: null line (-2,1) with the column line
+      (1,2) fainter on one 2D graph.
+- [x] Block 2b — rocket squash (Before / After toggle). REFRAMED: the rocket shows
+      FLATTENING (2D shape -> 1D line), NOT vanishing (long caption says so outright).
+      After view draws 4 labeled vertex-output dots (nose/right fin/left fin/base) on
+      the (1,2) line with coordinates.
+- [x] Block 2c — NEW two-panel "see the null space directly": a CLICKABLE input plane
+      (null line (-2,1) + nine candidate input points; click-to-select via
+      st.plotly_chart on_select="rerun", matched back by coordinates, persisted in
+      session_state t06_null_sel) and an output plane (column line (1,2) + output
+      b = A·x). Live A·x=b latex; caption flips on/off the null line; twin explanation
+      names the actual twin + shared output (two inputs one null-step apart -> same
+      output -> information loss / singular). A = [[1,2],[2,4]].
+- [x] Block 3 — NEW PLANE example (REPLACED the old Smoothie + Logistics recaps):
+      null space as a 2-D PLANE, framed as physics. A block kept still by three forces
+      F1,F2,F3 along one line (block schematic picture `_force_block_fig` with 3 force
+      arrows); balance = F1+F2+F3=0. "Three experiments" give rows (4,4,4),(7,7,7),
+      (9,9,9), shown as: the system; the FACTORED form (why each row's three numbers
+      are equal = an instrument feels the total scaled by its sensitivity); the
+      augmented [A|0] with the "drop the all-zero column, reduce just A" explanation.
+      A 3x3 space_workbench (seeded [[4,4,4],[7,7,7],[9,9,9]], key t06_null_wb3) lets
+      the student reduce and watch rows 2,3 collapse -> one rule -> plane. Parametric
+      [F1;F2;F3] = F2(-1,1,0)+F3(-1,0,1) (F1 forced = -F2-F3); worked results in the
+      column-vector format; interactive "Your turn" (number_inputs F2,F3 -> F1 live +
+      balance confirmed). 3D graph (axes F1,F2,F3) = blue plane F1+F2+F3=0 with 3
+      orange balanced-set dots; caption notes the plane is infinite (finite patch
+      only). Rank 1 + nullity 2 = 3. Red experiment markers were added then REMOVED
+      (they sit off the plane = row space ⊥ null space; judged premature here).
+      Forces named F1/F2/F3 (not x/y/z) to avoid clashing with spatial axes. VERIFIED.
 - [x] Block 5 closing.
+- Note: harmless unused constants may remain (_PLANE_COMPONENT_LATEX,
+      _PLANE_RESULTS_LATEX, _PLANE_CHECK, _IO_TWINS).
+
+**Planned next:** rework Screen 4 (Row space, `screen_row.py`) to OPEN with this same
+forces matrix A=[[4,4,4],[7,7,7],[9,9,9]] — its rows all lie along (1,1,1) (the row
+space is that one line), which is exactly perpendicular to the Screen-3 null plane
+(row space ⊥ null space made concrete, same example two ways). Outline for review first.
 
 ### Screen 4 — Row space and the counting rule (`screen_row.py`)
 - [x] Block 0 — NEW step-by-step "how to compute a row space" recipe at the top
