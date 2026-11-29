@@ -104,6 +104,44 @@ _ROWSPACE_PARAMETRIC_LATEX = r"""
 \end{aligned}
 """
 
+_A_GREENCOLS_LATEX = r"""
+A = \begin{bmatrix}
+\color{#37b24d}{-1} & \color{#37b24d}{-1} & \color{#37b24d}{0} & \color{#37b24d}{0} & 0 & \color{#37b24d}{0} & \color{#37b24d}{0} \\
+\color{#37b24d}{1} & \color{#37b24d}{0} & \color{#37b24d}{-1} & \color{#37b24d}{-1} & 0 & \color{#37b24d}{0} & \color{#37b24d}{0} \\
+\color{#37b24d}{0} & \color{#37b24d}{1} & \color{#37b24d}{0} & \color{#37b24d}{0} & -1 & \color{#37b24d}{-1} & \color{#37b24d}{-1} \\
+\color{#37b24d}{0} & \color{#37b24d}{0} & \color{#37b24d}{1} & \color{#37b24d}{0} & 0 & \color{#37b24d}{0} & \color{#37b24d}{0} \\
+\color{#37b24d}{0} & \color{#37b24d}{0} & \color{#37b24d}{0} & \color{#37b24d}{1} & 1 & \color{#37b24d}{0} & \color{#37b24d}{0} \\
+\color{#37b24d}{0} & \color{#37b24d}{0} & \color{#37b24d}{0} & \color{#37b24d}{0} & 0 & \color{#37b24d}{1} & \color{#37b24d}{0} \\
+\color{#37b24d}{0} & \color{#37b24d}{0} & \color{#37b24d}{0} & \color{#37b24d}{0} & 0 & \color{#37b24d}{0} & \color{#37b24d}{1}
+\end{bmatrix}
+"""
+
+_A_RREF_PURPLE_LATEX = r"""
+\begin{bmatrix}
+\color{#9775fa}{1} & \color{#9775fa}{0} & \color{#9775fa}{0} & \color{#9775fa}{0} & \color{#9775fa}{1} & \color{#9775fa}{0} & \color{#9775fa}{0} \\
+\color{#9775fa}{0} & \color{#9775fa}{1} & \color{#9775fa}{0} & \color{#9775fa}{0} & \color{#9775fa}{-1} & \color{#9775fa}{0} & \color{#9775fa}{0} \\
+\color{#9775fa}{0} & \color{#9775fa}{0} & \color{#9775fa}{1} & \color{#9775fa}{0} & \color{#9775fa}{0} & \color{#9775fa}{0} & \color{#9775fa}{0} \\
+\color{#9775fa}{0} & \color{#9775fa}{0} & \color{#9775fa}{0} & \color{#9775fa}{1} & \color{#9775fa}{1} & \color{#9775fa}{0} & \color{#9775fa}{0} \\
+\color{#9775fa}{0} & \color{#9775fa}{0} & \color{#9775fa}{0} & \color{#9775fa}{0} & \color{#9775fa}{0} & \color{#9775fa}{1} & \color{#9775fa}{0} \\
+\color{#9775fa}{0} & \color{#9775fa}{0} & \color{#9775fa}{0} & \color{#9775fa}{0} & \color{#9775fa}{0} & \color{#9775fa}{0} & \color{#9775fa}{1} \\
+\color{gray}{0} & \color{gray}{0} & \color{gray}{0} & \color{gray}{0} & \color{gray}{0} & \color{gray}{0} & \color{gray}{0}
+\end{bmatrix}
+"""
+
+_COLNULL_COMBINED_LATEX = r"""
+\begin{aligned}
+\text{column space} &=
+c_1 \begin{bmatrix} \color{#37b24d}{-1}\\\color{#37b24d}{1}\\\color{#37b24d}{0}\\\color{#37b24d}{0}\\\color{#37b24d}{0}\\\color{#37b24d}{0}\\\color{#37b24d}{0} \end{bmatrix}
++ c_2 \begin{bmatrix} \color{#37b24d}{-1}\\\color{#37b24d}{0}\\\color{#37b24d}{1}\\\color{#37b24d}{0}\\\color{#37b24d}{0}\\\color{#37b24d}{0}\\\color{#37b24d}{0} \end{bmatrix}
++ c_3 \begin{bmatrix} \color{#37b24d}{0}\\\color{#37b24d}{-1}\\\color{#37b24d}{0}\\\color{#37b24d}{1}\\\color{#37b24d}{0}\\\color{#37b24d}{0}\\\color{#37b24d}{0} \end{bmatrix}
++ c_4 \begin{bmatrix} \color{#37b24d}{0}\\\color{#37b24d}{-1}\\\color{#37b24d}{0}\\\color{#37b24d}{0}\\\color{#37b24d}{1}\\\color{#37b24d}{0}\\\color{#37b24d}{0} \end{bmatrix}
++ c_5 \begin{bmatrix} \color{#37b24d}{0}\\\color{#37b24d}{0}\\\color{#37b24d}{-1}\\\color{#37b24d}{0}\\\color{#37b24d}{0}\\\color{#37b24d}{1}\\\color{#37b24d}{0} \end{bmatrix}
++ c_6 \begin{bmatrix} \color{#37b24d}{0}\\\color{#37b24d}{0}\\\color{#37b24d}{-1}\\\color{#37b24d}{0}\\\color{#37b24d}{0}\\\color{#37b24d}{0}\\\color{#37b24d}{1} \end{bmatrix} \\[1.2em]
+\text{null space} &=
+x_5 \begin{bmatrix} \color{#4dabf7}{-1}\\\color{#4dabf7}{1}\\\color{#4dabf7}{0}\\\color{#4dabf7}{-1}\\\color{#4dabf7}{1}\\\color{#4dabf7}{0}\\\color{#4dabf7}{0} \end{bmatrix}
+\end{aligned}
+"""
+
 _STEP2_HEADING = "**Step 2 -- reduce Aᵀ to find the left null space.**"
 
 _STEP2_LEADIN = """
@@ -163,18 +201,30 @@ def render_bigmatrix():
     space_workbench("t06_big_A", 7, matrix_label="A")
     st.caption(_STEP1_CAPTION)
     st.markdown(_STEP1_READOFF)
-    st.markdown("The column space is the span of the 6 pivot columns of the ORIGINAL "
-                "A (all but column 5):")
-    st.latex(_COLSPACE_PARAMETRIC_LATEX)
-    st.latex(_NULL_LATEX)
-    st.markdown("The row space is the span of the 6 nonzero reduced rows:")
-    st.latex(_ROWSPACE_PARAMETRIC_LATEX)
+    st.markdown("**Read the spaces off your work.**")
+    rc1, rc2 = st.columns([1.35, 0.65], gap="large")
+    with rc1:
+        st.markdown("**Column space** = the 6 green pivot columns of the ORIGINAL A "
+                    "(all but column 5):")
+        st.latex(_A_GREENCOLS_LATEX)
+    with rc2:
+        st.markdown("**Null space** = x₅ · (blue), from the one free column (5):")
+        st.latex(_NULL_LATEX)
+    st.markdown("Written out as one parametric equation -- column space plus null space:")
+    st.latex(_COLNULL_COMBINED_LATEX)
+    st.markdown("**Row space** = the 6 purple nonzero rows of the reduced form:")
+    st.latex(_A_RREF_PURPLE_LATEX)
 
     # Block 3 -- reduce Aᵀ yourself (interactive)
     st.markdown(_STEP2_HEADING)
     st.markdown(_STEP2_LEADIN)
-    st.markdown("You start with Aᵀ:")
-    st.latex(_AT_PLAIN_LATEX)
+    st.markdown("Flip A to Aᵀ -- swap rows and columns. Here they are side by side so "
+                "you can see the flip:")
+    tc1, tc2 = st.columns(2, gap="large")
+    with tc1:
+        st.latex(_A_PLAIN_LATEX)
+    with tc2:
+        st.latex(_AT_PLAIN_LATEX)
     if st.session_state.get("t06_big_AT_last") is None:
         space_load("t06_big_AT", _AT)
         st.session_state["t06_big_AT_last"] = "loaded"
