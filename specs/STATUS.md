@@ -714,6 +714,12 @@ bmatrix fails to render — fixed this session).
   6 green pivot cols (6-vec parametric); null = blue line (-1,1,0,-1,1,0,0); row =
   purple 6 reduced rows; left null = orange line (1,1,1,1,1,1,1) = "add all balance
   equations = conservation law". Counting 6+1=7. VERIFIED.
+  **Read-off rework (commit ae5d435):** after reducing A, a "Read the spaces off your
+  work" block shows A with its 6 pivot columns in green beside the blue null-space
+  vector (two columns), then one combined parametric equation (column space c1..c6 +
+  null space x5), then the RREF with its 6 nonzero rows in purple (zero row gray) as
+  the row space. Step 2 now shows A and Aᵀ side by side ("Flip A to Aᵀ -- swap rows
+  and columns") instead of Aᵀ alone. Pending in-app review.
 - **8 The four spaces of a transformation (NEW, `screen_transforms.py`)** — bridges
   Topic 2→Topic 6: the four spaces reveal whether a transformation loses information.
   Invertible four (identity, rotation, shear, scale: column space = whole plane, null =
