@@ -52,6 +52,27 @@ space flat, and nothing can bring it back. We'll see in the final table that
 "square and det ≠ 0" is the same as "full rank."
 """
 
+_IDENT_LEAD = """
+Two identities are worth keeping once you know what an inverse is. They're the
+moves you use to simplify matrix expressions when rearranging an equation.
+"""
+
+_IDENT_LATEX = r"""
+\begin{aligned}
+(AB)^{-1} &= B^{-1}A^{-1} &&\textbf{the order reverses} \\[2pt]
+(A^{-1})^{-1} &= A &&\text{undo an undo, you're back}
+\end{aligned}
+"""
+
+_IDENT_NOTE = """
+The first is the **socks-and-shoes rule**: to undo "put on socks, then shoes,"
+you take off **shoes, then socks** — last on, first off. Since A⁻¹ undoes A and
+B⁻¹ undoes B, undoing the combination AB means undoing B first and then A, so
+the inverse of a product flips the order. The second rule just says inverting
+twice brings you back to the original — undoing an undo. (Next screen you'll see
+the **transpose** obey the very same reverse-order rule: (AB)ᵀ = BᵀAᵀ.)
+"""
+
 
 def _cbmatrix(M, color) -> str:
     """bmatrix with each ENTRY colored (never \\color around the whole bmatrix)."""
@@ -124,3 +145,10 @@ def render_inverse():
 
     # --- Block 3 -- The rule for the inverse ---------------------------------
     st.markdown(_RULE)
+
+    st.divider()
+
+    # --- Block 4 -- Identities for simplifying expressions -------------------
+    st.markdown(_IDENT_LEAD)
+    st.latex(_IDENT_LATEX)
+    st.markdown(_IDENT_NOTE)

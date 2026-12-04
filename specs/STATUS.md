@@ -708,6 +708,13 @@ bmatrix fails to render — fixed this session).
   reads all four off [[1,2],[2,4]] (2D) and [[2,1,3],[1,1,2],[3,2,5]] (3D). TRANSPOSE +
   SYMMETRY blocks added: both matrices symmetric (Aᵀ=A → left null = null), shown as a
   bolded orange callout making symmetry the teaching point.
+  **NEW this session — three counting-rule cards** (`st.columns(3)`, bordered; the
+  Logistics/Smoothie/Circuit cards moved here off the Row screen per
+  `topic6_screen4_rowspace.md`, drafted from the Topic 5.5 scenarios). Each states
+  rank + free = unknowns for a real system: Circuit (rank 5 + 0 = 5, unique,
+  I=(6,2,3,3,1)), Logistics (rank 6 + 1 = 7, a line of plans), Smoothie (rank 2 + 3 =
+  5, a 3-D recipe space). Lead + close tie rank↔row space and the leftover dim↔null
+  space. Ranks VERIFIED with numpy. Placed after the 3×3 example, before the closing.
 - **7 Work it yourself: all four spaces of a big matrix (NEW, `screen_bigmatrix.py`)**
   — capstone: the 7×7 Logistics flow matrix (NON-symmetric). Two space_workbench
   instances (reduce A, then Aᵀ); original shown statically above each. Column space =
@@ -927,6 +934,10 @@ Together"`, `SLUG = "consolidate"`.
       Builder-added (not in spec, flagged for review): right-column heading "Check:
       does A⁻¹ really undo A?" and det = 0 right-column line "No A⁻¹ exists, so there
       is nothing to check."
+      **Reworked this session:** added Block 4 — two inverse identities
+      `(AB)⁻¹ = B⁻¹A⁻¹` (order reverses, socks-and-shoes) and `(A⁻¹)⁻¹ = A`, with a
+      forward pointer that the transpose reverses order the same way. (The third
+      identity `(Aᵀ)⁻¹ = (A⁻¹)ᵀ` lives on Screen 2.)
 - [x] **Screen 2 — The transpose Aᵀ** (`screen_transpose.py` → `render_transpose()`,
       keys `t06b_tr_`): Block 1 verbatim "what the transpose is" intro. Block 2
       `st.columns([0.5, 0.5])`: left = `editable_matrix` A (rows=2, cols=3), default
@@ -941,6 +952,16 @@ Together"`, `SLUG = "consolidate"`.
       k×k square and symmetric whatever shape A was (symmetry checked with
       `np.allclose`). Default AᵀA = [[17,22,27],[22,29,36],[27,36,45]].
       Builder-added (not in spec, flagged): the AᵀA caption wording.
+      **Reworked this session — three new blocks:** (a) **transpose algebra rules**
+      ((Aᵀ)ᵀ=A, (A+B)ᵀ=Aᵀ+Bᵀ, (cA)ᵀ=cAᵀ, **(AB)ᵀ=BᵀAᵀ** order-reverses highlighted,
+      **(Aⁿ)ᵀ=(Aᵀ)ⁿ** powers → symmetric stays symmetric), with the tie
+      (AᵀA)ᵀ=AᵀA and an **interactive 2×2 check** (student types A and B; shows (AB)ᵀ,
+      BᵀAᵀ ✓ green, AᵀBᵀ ✗ red, ✓/✗ driven by `np.allclose`); (b) **transpose↔inverse
+      identity** `(Aᵀ)⁻¹=(A⁻¹)ᵀ` (slide past each other, A⁻ᵀ), back-referencing the
+      product rule on Screen 1; (c) **orthogonal matrices** QᵀQ=I ⇒ Q⁻¹=Qᵀ, with the
+      general 2-D rotation and explicit θ=90° and θ=45° numeric checks (cos/sin values
+      shown so the substitution isn't a guess). Block order: intro → flip → transpose
+      rules → symmetric+AᵀA → transpose↔inverse → orthogonal.
 - [x] **Screen 3 — The complete solution** (`screen_complete.py` → `render_complete()`,
       keys `t06b_comp_`): Block 1 verbatim "idea in words" intro incl. the
       **x = x_particular + (null-space part)** line. Block 2 "Work one": locked system
@@ -957,6 +978,32 @@ Together"`, `SLUG = "consolidate"`.
       Any nonzero multiple of (−2,1,0) is accepted. Block 3 verbatim "why both parts".
       Builder-added (flagged): "Work one." heading, RREF caption, fill-in prompt, and
       the info/success/error + post-success caption wording (adapted from screen_null).
+      **HEAVILY REWORKED this session** (iterated in chat):
+      - **Interactive row reduction, student-driven.** Replaced the auto RREF reveal
+        with a column-correct reducer (`_reduce_panel` + `_rr_*` helpers: Apply /
+        Undo / Reset, Do one step, Run to reduced form; handles rectangular /
+        rank-deficient systems, unlike the square Topic 5.5 workbench). Keys
+        `t06b_comp_wb` (Ex 1) and `t06b_comp_wb2` (Ex 2).
+      - **Student solves the particular solution** (`_particular_solver`): recipe
+        (set free vars = 0, read pivots), one input per pivot variable (free vars
+        fixed at 0), live A·x = b check with per-equation feedback. Beside it a
+        reference panel (`_ref_panel`) re-lists the system equations and shows the
+        student's live reduced matrix so the RREF stays in sight.
+      - **Null-space part** stays the inline fill-in; on success shows the complete
+        solution, the RREF `[A|b]` beside the parametric, and a 3-D solution-line
+        graph (`_solution_line_fig`: blue solution line, yellow x_p, green 2nd point).
+      - **NEW Example 2 — a 5×5 with many answers** (`_A2`/`_B2`, rank 3, verified):
+        its own reducer, `_particular_solver`, and `_null_fillin` (Example-1-style
+        inline parametric, one blue vector per free variable, A·v=0 + independence
+        checks). Reveals complete solution (x_p + x₄·v₁ + x₅·v₂) with RREF beside.
+        VERIFIED (sympy + numpy): x_p=(1,1,1,0,0), null basis (−2,1,−1,1,0),
+        (−1,−3,2,0,1).
+      - **Four fundamental subspaces block** (`_subspaces_block`) now on BOTH
+        examples: color-coded cards (column green / row purple / null blue / left-null
+        orange) with home space, dimension, basis; counting identities
+        (n=r+nullity, m=r+left-null-dim) and both orthogonality facts. Ex 1 is full
+        row rank (left null {0}); Ex 2 is rank-deficient both ways (all four
+        nontrivial). Added `from engine import plotting as plot, widgets as w`.
 - [x] **Screen 4 — The rules, and what's next** (`screen_rules.py` → `render_rules()`):
       static reference text, no widgets, no live math. Block 1 verbatim m/n/r intro;
       Block 2 tool-rules table (A⁻¹ / Aᵀ / AᵀA, 4 columns); Block 3 solution-count table

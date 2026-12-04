@@ -124,6 +124,45 @@ fit, GPS, and camera apps all work.
 """
 
 
+_COUNT_LEAD = """
+**The counting rule, out in the wild.** You met three real systems back in
+Lesson 5.5. Each one is really a matrix, and the same counting rule — **rank +
+free variables = unknowns** — decides whether it has one answer or a whole family.
+Here are all three side by side.
+"""
+
+_CARD_CIRCUIT = (
+    "**Circuit — one definite answer.**  \n"
+    "5 unknown currents, 5 genuinely different rules (2 node + 3 loop). "
+    "**rank 5 + 0 free = 5.** Nothing is left free, so the current in every wire "
+    "is pinned to a single value — I = (6, 2, 3, 3, 1) A. The null space is just "
+    "{0}, and the left null space is {0} too."
+)
+
+_CARD_LOGISTICS = (
+    "**Logistics — a family of plans.**  \n"
+    "7 shipping routes, but store B can be fed from either warehouse, so one rule "
+    "is redundant. **rank 6 + 1 free = 7.** That one free variable is a real "
+    "business choice: send 0–20 units to B through W2 and the rest through W1. A "
+    "1-dimensional null space — a whole line of valid plans."
+)
+
+_CARD_SMOOTHIE = (
+    "**Smoothie — three dials to turn.**  \n"
+    "5 ingredient changes, but only volume and sweetness must stay fixed — just 2 "
+    "real rules. **rank 2 + 3 free = 5.** Three free variables = a 3-dimensional "
+    "null space: three independent ‘substitution recipes’ you can blend, each "
+    "keeping volume and sweetness locked."
+)
+
+_COUNT_CLOSE = """
+Same rule every time: count the genuinely different rules (the **rank**, read off
+the **row space**), subtract from the number of unknowns, and what is left is the
+dimension of the **null space** — the freedom. The circuit has none, logistics has
+one direction of freedom, the smoothie has three.
+"""
+
+
 def render_together():
     # Block 1 -- eliminate once (math left, graph right)
     left, right = st.columns([0.5, 0.5], gap="large")
@@ -172,5 +211,17 @@ def render_together():
         st.plotly_chart(fig2, width="stretch")
         st.caption(_PLANE_CAPTION)
 
-    # Block 4 -- closing bridge (text only)
+    # Block 4 -- the counting rule across three real systems (from Topic 5.5)
+    st.markdown("---")
+    st.markdown(_COUNT_LEAD)
+    cc1, cc2, cc3 = st.columns(3)
+    with cc1.container(border=True):
+        st.markdown(_CARD_CIRCUIT)
+    with cc2.container(border=True):
+        st.markdown(_CARD_LOGISTICS)
+    with cc3.container(border=True):
+        st.markdown(_CARD_SMOOTHIE)
+    st.markdown(_COUNT_CLOSE)
+
+    # Block 5 -- closing bridge (text only)
     st.markdown(_CLOSING)

@@ -17,7 +17,7 @@ OVERVIEW = """
 **WHAT MAKES AN EQUATION LINEAR?**
 
 The equation unknowns are only **scaled by numbers and added**. Examples of
-linear equations: x1 + x2 - 4x3 = 14,  a - 2b - 12c = 0. Every linear equation
+linear equations: x₁ + x₂ - 4x₃ = 14,  a - 2b - 12c = 0. Every linear equation
 graphs as a straight **line** or flat **plane**. That scale-and-add pattern is
 called a **linear combination**.
 
